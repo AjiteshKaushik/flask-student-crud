@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+
+    {% for get in get %}
+        <article class="media content-section">
+            <div class="media-body">
+                <div class="article-metadata">
+                <a class="mr-2" >{{ get.id }}</a>
+                <small class="text-muted">{{ get.name }}</small>
+                </div>
+                <h2><a class="article-title" href="{{ get.website }}">{{ get.college }}</a></h2>
+                <p class="article-content">{{ get.course }}</p>
+            </div>
+        </article>
+    {% endfor %}       
+
+{% endblock content %}
