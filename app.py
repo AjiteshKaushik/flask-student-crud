@@ -1,34 +1,35 @@
 from flask import Flask, render_template, url_for, flash, redirect
+from datetime import datetime
+from flask_sqlalchemy import SQLAlchemy
 from forms import registrationform, loginform, posting
+
 app = Flask(__name__)
+app.config["SECRET_KEY"] ="f8f9a96b44edad2c37b5e79f5444c61c"
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///student.db'
+db = SQLAlchemy(app)
 
-app.config["SECRET_KEY"]="f8f9a96b44edad2c37b5e79f5444c61c"
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(20), unique=True, nullable = False)
+    email = db.Column(db.String(120), unique=True, nullable = False)   
+    image_file = db.Column(db.String(20), nullable = False, default = 'default.jpg')
+    password = db.Column(db.String(60), nullable = False)
+    posts = db.relationship('Post', backref='author', lazy = True)
 
-students = [
-    {
-        "name":"ajitesh",
-        "id": 1,
-        "course":"cse",
-        "college":"jaypee",
-        "website":"https://www.jiit.ac.in/"
-    },
-    {
-        "name":"rishi",
-        "id": 2,
-        "course":"Mtech",
-        "college":"thappar",
-        "website":"https://admission.thapar.edu/?utm_source=oml&utm_campaign=brand-5-states&gad_source=1&gad_campaignid=23657042815&gbraid=0AAAABC5zL3scz10ZZDuThf9FfQcxMBgOs&gclid=EAIaIQobChMI68--zvX3lAMVFS2DAx1GlTlEEAAYASAAEgL-p_D_BwE"
+    def __repr__(self):
+        return f"User('{self.username}', '{self.email}', '{self.image_file}')"
+    
+class Post(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(20), nullable = False)
+    course = db.Column(db.String(120), nullable = False)   
+    college = db.Column(db.String(20), nullable = False)
+    date_posted = db.Column(db.DateTime, nullable= False, default= datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
 
-        
-    },
-    {
-        "name":"vansh",
-        "id": 3,
-        "course":"ece",
-        "college":"muit",
-        "website":"https://noida.maharishiuniversity.ac.in/"
-    }
-]
+    def __repr__(self):
+        return f"Post('{self.id}', '{self.name}', '{self.date_posted}')"
+
 
 @app.route("/")
 @app.route("/home")
@@ -56,7 +57,7 @@ def post():
     form = posting()
     if form.validate_on_submit():
         flash(f'Student Added','success')
-        return redirect(url_for('home'))
+        return redirect("home.html")
     return render_template("post.html", title='student info',form=form)
 
 @app.route("/put")
